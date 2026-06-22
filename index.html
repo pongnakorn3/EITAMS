@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EITAMS - IT Asset Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="ph ph-cpu"></i>
+                <h2>EITAMS</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="dashboard">
+                    <i class="ph ph-squares-four"></i> แดชบอร์ด
+                </a>
+                <a href="#" class="nav-item" data-target="borrow">
+                    <i class="ph ph-hand-coins"></i> ยืม-คืนอุปกรณ์
+                </a>
+                <a href="#" class="nav-item" data-target="maintenance">
+                    <i class="ph ph-wrench"></i> แจ้งซ่อม
+                </a>
+                <a href="#" class="nav-item" data-target="depreciation">
+                    <i class="ph ph-chart-line-down"></i> ค่าเสื่อมราคา
+                </a>
+                <a href="#" class="nav-item" data-target="lifecycle">
+                    <i class="ph ph-recycle"></i> อายุการใช้งาน
+                </a>
+            </nav>
+            <div class="user-profile">
+                <img src="https://ui-avatars.com/api/?name=Admin+User&background=6c5ce7&color=fff" alt="User">
+                <div class="user-info">
+                    <h4>Admin User</h4>
+                    <p>IT Manager</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="search-bar">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" placeholder="ค้นหาอุปกรณ์, การแจ้งซ่อม...">
+                </div>
+                <div class="topbar-actions">
+                    <button class="icon-btn"><i class="ph ph-bell"></i></button>
+                    <button class="icon-btn theme-toggle"><i class="ph ph-moon"></i></button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="page-section active">
+                    <div class="page-header">
+                        <div>
+                            <h1>ภาพรวมระบบ (Dashboard)</h1>
+                            <p>สรุปข้อมูลการใช้งานและต้นทุนอุปกรณ์ IT</p>
+                        </div>
+                        <button class="btn-primary" id="addDeviceBtn"><i class="ph ph-plus"></i> เพิ่มอุปกรณ์ใหม่</button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: rgba(108, 92, 231, 0.2); color: #6c5ce7;">
+                                <i class="ph ph-desktop"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>อุปกรณ์ทั้งหมด</h3>
+                                <h2 id="totalAssetsCount">1,245</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: rgba(0, 184, 148, 0.2); color: #00b894;">
+                                <i class="ph ph-hand-coins"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>กำลังถูกยืม</h3>
+                                <h2 id="borrowedCount">342</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: rgba(253, 203, 110, 0.2); color: #fdcb6e;">
+                                <i class="ph ph-wrench"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>กำลังซ่อม</h3>
+                                <h2 id="maintenanceCount">18</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: rgba(214, 48, 49, 0.2); color: #d63031;">
+                                <i class="ph ph-warning-circle"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>ใกล้หมดอายุ/หมดประกัน</h3>
+                                <h2 id="lifecycleWarningCount">45</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3>สถานะอุปกรณ์ทั้งหมด</h3>
+                            <div class="chart-container">
+                                <canvas id="assetStatusChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>แนวโน้มค่าเสื่อมราคา (ล้านบาท)</h3>
+                            <div class="chart-container">
+                                <canvas id="depreciationChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- All Assets Table -->
+                    <div class="card glass-card" style="margin-top: 24px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                            <h3 style="font-size: 18px; font-weight: 600;">รายชื่ออุปกรณ์ทั้งหมด</h3>
+                            <div class="search-bar" style="width: 280px; padding: 8px 16px;">
+                                <i class="ph ph-magnifying-glass"></i>
+                                <input type="text" id="assetSearchInput" placeholder="ค้นหาอุปกรณ์...">
+                            </div>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table class="data-table" id="allAssetsTable">
+                                <thead>
+                                    <tr>
+                                        <th>รหัสอุปกรณ์</th>
+                                        <th>ชื่ออุปกรณ์</th>
+                                        <th>ประเภท</th>
+                                        <th>วันที่ซื้อ</th>
+                                        <th>มูลค่าเริ่มต้น</th>
+                                        <th>สถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allAssetsTableBody">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Borrow Section -->
+                <section id="borrow" class="page-section">
+                    <div class="page-header">
+                        <div>
+                            <h1>การยืม-คืนอุปกรณ์ (Borrowing)</h1>
+                            <p>จัดการการยืมและคืนอุปกรณ์ IT พร้อมระบบบันทึกประวัติ</p>
+                        </div>
+                        <button class="btn-primary" id="scanQrBtn"><i class="ph ph-qr-code"></i> สแกน QR Code ยืม-คืน</button>
+                    </div>
+                    <div class="card glass-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>รหัสอุปกรณ์</th>
+                                    <th>ชื่ออุปกรณ์</th>
+                                    <th>ผู้ยืม</th>
+                                    <th>วันที่ยืม</th>
+                                    <th>สถานะ</th>
+                                    <th>จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="borrowTableBody">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Maintenance Section -->
+                <section id="maintenance" class="page-section">
+                    <div class="page-header">
+                        <div>
+                            <h1>แจ้งซ่อมอุปกรณ์ (Maintenance)</h1>
+                            <p>ติดตามสถานะการซ่อมบำรุงและแจ้งปัญหา</p>
+                        </div>
+                        <button class="btn-primary" id="reportIssueBtn"><i class="ph ph-warning"></i> แจ้งปัญหาใหม่</button>
+                    </div>
+                    <div class="card glass-card">
+                        <div class="kanban-board" id="kanbanBoard">
+                            <!-- Rendered dynamically by app.js -->
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Depreciation Section -->
+                <section id="depreciation" class="page-section">
+                    <div class="page-header">
+                        <div>
+                            <h1>ค่าเสื่อมราคา (Depreciation)</h1>
+                            <p>คำนวณและติดตามมูลค่าปัจจุบันของทรัพย์สินเพื่อการทำบัญชี</p>
+                        </div>
+                        <button class="btn-outline"><i class="ph ph-download-simple"></i> ส่งออกรายงาน Excel</button>
+                    </div>
+                    <div class="card glass-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>รายการ</th>
+                                    <th>วันที่ซื้อ</th>
+                                    <th>มูลค่าเริ่มต้น</th>
+                                    <th>อายุใช้งาน (ปี)</th>
+                                    <th>มูลค่าปัจจุบัน</th>
+                                    <th>สถานะบัญชี</th>
+                                </tr>
+                            </thead>
+                            <tbody id="depreciationTableBody">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Lifecycle Section -->
+                <section id="lifecycle" class="page-section">
+                    <div class="page-header">
+                        <div>
+                            <h1>อายุการใช้งาน (Lifecycle)</h1>
+                            <p>วางแผนการเปลี่ยนและจัดซื้ออุปกรณ์ IT ล่วงหน้า</p>
+                        </div>
+                    </div>
+                    <div class="card glass-card">
+                        <div class="lifecycle-list" id="lifecycleList">
+                            <!-- Dynamic Items -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Device Modal -->
+    <div id="addDeviceModal" class="modal-container">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="ph ph-cpu" style="color: var(--primary);"></i> เพิ่มอุปกรณ์ใหม่</h2>
+                <button class="modal-close-btn" id="closeModalBtn"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="addDeviceForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="deviceId">รหัสอุปกรณ์ <span class="required">*</span></label>
+                        <input type="text" id="deviceId" required placeholder="เช่น NB-2026-006">
+                    </div>
+                    <div class="form-group">
+                        <label for="deviceName">ชื่ออุปกรณ์ <span class="required">*</span></label>
+                        <input type="text" id="deviceName" required placeholder="เช่น MacBook Pro M3">
+                    </div>
+                    <div class="form-group">
+                        <label for="deviceCategory">ประเภทอุปกรณ์ <span class="required">*</span></label>
+                        <select id="deviceCategory" required>
+                            <option value="" disabled selected>เลือกประเภท...</option>
+                            <option value="Notebook">Notebook</option>
+                            <option value="Desktop">Desktop PC</option>
+                            <option value="Monitor">Monitor</option>
+                            <option value="Projector">Projector</option>
+                            <option value="Server">Server</option>
+                            <option value="Network">Network Device</option>
+                            <option value="Tablet">Tablet</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="purchaseDate">วันที่ซื้อ <span class="required">*</span></label>
+                        <input type="date" id="purchaseDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="initialValue">มูลค่าเริ่มต้น (บาท) <span class="required">*</span></label>
+                        <input type="number" id="initialValue" required min="0" placeholder="เช่น 45000">
+                    </div>
+                    <div class="form-group">
+                        <label for="usefulLife">อายุการใช้งาน (ปี) <span class="required">*</span></label>
+                        <input type="number" id="usefulLife" required min="1" max="20" value="5" placeholder="5">
+                    </div>
+                    <div class="form-group">
+                        <label for="deviceStatus">สถานะเริ่มต้น <span class="required">*</span></label>
+                        <select id="deviceStatus" required>
+                            <option value="ใช้งานปกติ" selected>ใช้งานปกติ</option>
+                            <option value="กำลังยืม">กำลังยืม</option>
+                            <option value="กำลังซ่อม">กำลังซ่อม</option>
+                            <option value="รอจำหน่าย">รอจำหน่าย</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="borrowerField" style="display: none;">
+                        <label for="borrowerName">ชื่อผู้ยืม <span class="required">*</span></label>
+                        <input type="text" id="borrowerName" placeholder="ระบุชื่อผู้ยืม...">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-outline" id="cancelModalBtn">ยกเลิก</button>
+                    <button type="submit" class="btn-primary">บันทึกอุปกรณ์</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- QR Code Scan Modal -->
+    <div id="qrScanModal" class="modal-container">
+        <div class="modal-content" style="max-width: 480px;">
+            <div class="modal-header">
+                <h2><i class="ph ph-qr-code" style="color: var(--primary);"></i> สแกน QR Code ยืม-คืน</h2>
+                <button class="modal-close-btn" id="closeQrModalBtn"><i class="ph ph-x"></i></button>
+            </div>
+            
+            <div class="qr-scanner-container">
+                <!-- Mock Scanner Camera Frame -->
+                <div class="qr-scanner-view">
+                    <div class="scanner-laser"></div>
+                    <div class="scanner-corners"></div>
+                    <i class="ph ph-qr-code scanner-placeholder-icon"></i>
+                </div>
+                <p class="scanner-tip">จัดวาง QR Code ของอุปกรณ์ให้อยู่ในกรอบเพื่อสแกน</p>
+            </div>
+
+            <!-- Simulation Control -->
+            <div class="form-group" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
+                <label for="qrSimulateSelect">จำลองการสแกน QR Code อุปกรณ์</label>
+                <select id="qrSimulateSelect" style="width: 100%;">
+                    <option value="" selected>--- เลือกอุปกรณ์เพื่อจำลองการสแกน ---</option>
+                    <!-- Options populated dynamically from assets -->
+                </select>
+            </div>
+
+            <!-- Scanned Action View -->
+            <div id="qrActionView" style="display: none; margin-top: 20px; padding: 16px; background: rgba(108, 92, 231, 0.05); border-radius: 12px; border: 1px solid var(--primary-light);">
+                <h3 id="qrDeviceName" style="font-size: 16px; font-weight: 600; margin-bottom: 8px;"></h3>
+                <p id="qrDeviceStatus" style="font-size: 13px; margin-bottom: 16px; color: var(--text-muted);"></p>
+                
+                <!-- Borrow Action Form -->
+                <div id="qrBorrowForm" style="display: none;">
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="qrBorrowerName">ชื่อผู้ยืม <span class="required">*</span></label>
+                        <input type="text" id="qrBorrowerName" placeholder="ระบุชื่อผู้ยืม...">
+                    </div>
+                    <button type="button" class="btn-primary" id="btnConfirmQrBorrow" style="width: 100%; justify-content: center;">ยืนยันการยืมอุปกรณ์</button>
+                </div>
+
+                <!-- Return Action Form -->
+                <div id="qrReturnForm" style="display: none;">
+                    <p style="font-size: 14px; margin-bottom: 16px;">ต้องการทำรายการคืนอุปกรณ์นี้ใช่หรือไม่?</p>
+                    <button type="button" class="btn-primary" id="btnConfirmQrReturn" style="width: 100%; justify-content: center; background: linear-gradient(135deg, var(--success), var(--primary-light)); box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);">ยืนยันการคืนอุปกรณ์</button>
+                </div>
+
+                <!-- Unavailable Warning -->
+                <div id="qrUnavailableWarning" style="display: none; color: var(--danger); font-size: 14px;">
+                    <i class="ph ph-warning-circle"></i> อุปกรณ์นี้กำลังซ่อมหรือรอจำหน่าย ไม่สามารถทำการยืม-คืนได้
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Issue Modal -->
+    <div id="reportIssueModal" class="modal-container">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="modal-header">
+                <h2><i class="ph ph-wrench" style="color: var(--warning);"></i> แจ้งปัญหาใหม่</h2>
+                <button class="modal-close-btn" id="closeReportModalBtn"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="reportIssueForm">
+                <div class="form-grid">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="issueDevice">อุปกรณ์ที่มีปัญหา <span class="required">*</span></label>
+                        <select id="issueDevice" required>
+                            <option value="" disabled selected>--- เลือกอุปกรณ์ ---</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="issueTitle">หัวข้อปัญหา <span class="required">*</span></label>
+                        <input type="text" id="issueTitle" required placeholder="เช่น หน้าจอกะพริบ, เครื่องร้อนผิดปกติ">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="issueDesc">รายละเอียดเพิ่มเติม</label>
+                        <textarea id="issueDesc" rows="3" style="padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--white); color: var(--dark); font-size: 14px; font-family: inherit; outline: none; resize: vertical; transition: border-color 0.2s, box-shadow 0.2s;" placeholder="อธิบายปัญหาโดยละเอียด..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="issuePriority">ระดับความเร่งด่วน <span class="required">*</span></label>
+                        <select id="issuePriority" required>
+                            <option value="High">🔴 High - เร่งด่วนมาก</option>
+                            <option value="Medium" selected>🟡 Medium - ปานกลาง</option>
+                            <option value="Low">🟢 Low - ไม่เร่งด่วน</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="issueTech">มอบหมายช่างเทคนิค</label>
+                        <select id="issueTech">
+                            <option value="">--- ยังไม่ได้มอบหมาย ---</option>
+                            <option value="เอกชัย">เอกชัย</option>
+                            <option value="วิไล">วิไล</option>
+                            <option value="ประเสริฐ">ประเสริฐ</option>
+                            <option value="สมปอง">สมปอง</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-outline" id="cancelReportModalBtn">ยกเลิก</button>
+                    <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, var(--warning), #e17055); box-shadow: 0 4px 15px rgba(253,203,110,0.4);"><i class="ph ph-warning"></i> ส่งแจ้งปัญหา</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
